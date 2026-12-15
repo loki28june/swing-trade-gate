@@ -50,7 +50,7 @@ h1{font-size:1.35rem; font-weight:700; letter-spacing:-.01em; margin:0}
   background:var(--idle-bg); color:var(--idle); border:2px solid currentColor;
   transition:background-color .25s, color .25s;
 }
-.verdict .big{font-size:clamp(1.9rem,7vw,2.8rem); font-weight:800; line-height:1.1; letter-spacing:-.02em}
+.verdict .big{font-size:clamp(1.9rem,7vw,2.8rem); font-weight:800; line-height:1.1; letter-spacing:-.02em; text-wrap:balance}
 .verdict .sub{margin-top:6px; font-size:.98rem; color:var(--ink); opacity:.85}
 .verdict.red{background:var(--fail-bg); color:var(--fail)}
 .verdict.amber{background:var(--warn-bg); color:var(--warn)}
@@ -225,8 +225,8 @@ button:hover{border-color:var(--muted)}
     do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
 
     var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    return "No Trades Tomorrow on " + String(d.getUTCDate()).padStart(2,"0") + "-" +
-           months[d.getUTCMonth()] + "-" + d.getUTCFullYear();
+    var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    return "No Trades on " + days[d.getUTCDay()] + " " + d.getUTCDate() + " " + months[d.getUTCMonth()];
   }
 
   function evaluate(){
