@@ -205,6 +205,30 @@ button:hover{border-color:var(--muted)}
     t.textContent = state === true ? "Pass" : state === false ? "Fail" : "–";
   }
 
+  // Before 3:30 PM IST on a weekday: "No Trades for Today".
+  // After 3:30 PM IST, or on a weekend: "No Trades Tomorrow on DD-Mmm-YYYY" (next weekday).
+  // Exchange holidays are not accounted for.
+  function noTradeLabel(){
+    var parts = {};
+    new Intl.DateTimeFormat("en-GB",{
+      timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+    }).formatToParts(new Date()).forEach(function(p){ parts[p.type] = p.value; });
+
+    var mins = Number(parts.hour)*60 + Number(parts.minute);
+    var d = new Date(Date.UTC(Number(parts.year), Number(parts.month)-1, Number(parts.day)));
+    var dow = d.getUTCDay();
+    var isWeekend = (dow === 0 || dow === 6);
+
+    if (!isWeekend && mins < 15*60 + 30) return "No Trades for Today";
+
+    do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return "No Trades Tomorrow on " + String(d.getUTCDate()).padStart(2,"0") + "-" +
+           months[d.getUTCMonth()] + "-" + d.getUTCFullYear();
+  }
+
   function evaluate(){
     var brent = num("brent"), price = num("price"), e10 = num("ema10"), e20 = num("ema20"),
         breadth = num("breadth"), highs = num("highs"), lows = num("lows");
@@ -227,7 +251,7 @@ button:hover{border-color:var(--muted)}
       var failed = [];
       mand.forEach(function(c,i){ if (c === false) failed.push(i+1); });
       v.className = "verdict red";
-      vt.textContent = "No trades today";
+      vt.textContent = noTradeLabel();
       vs.textContent = "Failed: condition " + failed.join(", ") + ".";
     } else if (mand.indexOf(null) !== -1){
       var missing = [];
@@ -296,6 +320,7 @@ button:hover{border-color:var(--muted)}
   });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkNewDay(); });
   setInterval(checkNewDay, 60000);
+  setInterval(evaluate, 60000);
 
   showDate();
   load();
