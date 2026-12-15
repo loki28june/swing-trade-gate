@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swing Trade Gate</title>
-<meta name="claude:search" content="A morning checklist for an Indian swing trader that decides whether to take fresh trades today and at what risk per trade. You enter Brent crude, Nifty MidSmallcap 400 price and EMAs, market breadth and 52-week high/low counts, and each condition shows pass or fail live. A large colour-coded verdict banner shows no trades, 0.5% risk or 0.65% risk. Also known as a trading gate, market regime filter or pre-market checklist.">
+<meta name="claude:search" content="A morning checklist for an Indian swing trader that decides whether to take fresh trades today and at what risk per trade. You enter Brent crude, Nifty MidSmallcap 400 price and SMAs, market breadth and 52-week high/low counts, and each condition shows pass or fail live. A large colour-coded verdict banner shows no trades, 0.5% risk or 0.65% risk. Also known as a trading gate, market regime filter or pre-market checklist.">
 <style>
 :root{
   --bg:#EEF1F5; --surface:#FFFFFF; --ink:#18212C; --muted:#5D6877; --line:#D3D9E1; --field:#F6F8FA;
@@ -123,15 +123,15 @@ button:hover{border-color:var(--muted)}
 
   <div class="cond">
     <div class="head">
-      <div class="title"><span class="n">2</span>Price &gt; 10 EMA &gt; 20 EMA<span class="req">mandatory</span></div>
+      <div class="title"><span class="n">2</span>Price &gt; 10 SMA &gt; 20 SMA<span class="req">mandatory</span></div>
       <span class="tag" id="t2">–</span>
     </div>
     <div class="fields">
       <div><label for="price">MidSmallcap 400 price</label><input id="price" type="number" inputmode="decimal" step="any"></div>
-      <div><label for="ema10">10 EMA</label><input id="ema10" type="number" inputmode="decimal" step="any"></div>
-      <div><label for="ema20">20 EMA</label><input id="ema20" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="ema10">10 SMA</label><input id="ema10" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="ema20">20 SMA</label><input id="ema20" type="number" inputmode="decimal" step="any"></div>
     </div>
-    <p class="hint">Nifty MidSmallcap 400, daily chart.</p>
+    <p class="hint">Nifty MidSmallcap 400, daily. Check the price and moving averages on <a href="https://www.moneycontrol.com/technical-analysis/indian-indices/nifty-midsml-400-112/daily" target="_blank" rel="noopener noreferrer">Moneycontrol</a>.</p>
   </div>
 
   <div class="cond">
