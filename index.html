@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swing Trade Gate</title>
+<meta name="claude:search" content="A morning checklist for an Indian swing trader that decides whether to take fresh trades today and at what risk per trade. You enter Brent crude, Nifty MidSmallcap 400 price and EMAs, market breadth and 52-week high/low counts, and each condition shows pass or fail live. A large colour-coded verdict banner shows no trades, 0.5% risk or 0.65% risk. Also known as a trading gate, market regime filter or pre-market checklist.">
+<style>
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --ink:#18212C; --muted:#5D6877; --line:#D3D9E1; --field:#F6F8FA;
+  --pass:#17784A; --pass-bg:#E2F3EA; --fail:#B8322A; --fail-bg:#FBE6E4;
+  --warn:#9A6411; --warn-bg:#FBEFD9; --idle:#6B7480; --idle-bg:#E6E9EE;
+  --link:#1F5FAE; --focus:#1F5FAE;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161D; --surface:#19212B; --ink:#E6EBF1; --muted:#97A2B0; --line:#2C3743; --field:#202A35;
+    --pass:#4CC487; --pass-bg:#173527; --fail:#F0766C; --fail-bg:#3A1D1B;
+    --warn:#E8B04E; --warn-bg:#3A2C14; --idle:#97A2B0; --idle-bg:#25303C;
+    --link:#7DB3F5; --focus:#7DB3F5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161D; --surface:#19212B; --ink:#E6EBF1; --muted:#97A2B0; --line:#2C3743; --field:#202A35;
+  --pass:#4CC487; --pass-bg:#173527; --fail:#F0766C; --fail-bg:#3A1D1B;
+  --warn:#E8B04E; --warn-bg:#3A2C14; --idle:#97A2B0; --idle-bg:#25303C;
+  --link:#7DB3F5; --focus:#7DB3F5;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px; margin:0 auto; padding:20px 16px 40px}
+header{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px}
+h1{font-size:1.35rem; font-weight:700; letter-spacing:-.01em; margin:0}
+.date{color:var(--muted); font-size:.95rem; font-variant-numeric:tabular-nums}
+
+/* Verdict: the one bold element */
+.verdict{
+  border-radius:14px; padding:22px 22px 20px; margin-bottom:18px;
+  background:var(--idle-bg); color:var(--idle); border:2px solid currentColor;
+  transition:background-color .25s, color .25s;
+}
+.verdict .big{font-size:clamp(1.9rem,7vw,2.8rem); font-weight:800; line-height:1.1; letter-spacing:-.02em}
+.verdict .sub{margin-top:6px; font-size:.98rem; color:var(--ink); opacity:.85}
+.verdict.red{background:var(--fail-bg); color:var(--fail)}
+.verdict.amber{background:var(--warn-bg); color:var(--warn)}
+.verdict.green{background:var(--pass-bg); color:var(--pass)}
+@media (prefers-reduced-motion:reduce){.verdict{transition:none}}
+
+.note{font-size:.9rem; color:var(--muted); margin:0 0 16px; padding-left:12px; border-left:3px solid var(--line)}
+
+.cond{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px}
+.cond.sub{margin-top:12px; margin-bottom:0; background:var(--field); border-style:dashed}
+.head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+.title{font-weight:650; font-size:1.02rem}
+.title .n{color:var(--muted); font-weight:600; margin-right:6px; font-variant-numeric:tabular-nums}
+.req{font-size:.8rem; color:var(--muted); font-weight:500; margin-left:6px}
+.tag{
+  flex:none; min-width:64px; text-align:center; font-weight:700; font-size:.9rem;
+  padding:4px 10px; border-radius:999px; background:var(--idle-bg); color:var(--idle);
+}
+.tag.pass{background:var(--pass-bg); color:var(--pass)}
+.tag.fail{background:var(--fail-bg); color:var(--fail)}
+
+.fields{display:grid; gap:10px; margin-top:12px; grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+label{display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px}
+input{
+  width:100%; font:inherit; font-size:1.5rem; font-weight:650; font-variant-numeric:tabular-nums;
+  padding:10px 12px; border-radius:8px; border:1px solid var(--line);
+  background:var(--field); color:var(--ink); min-height:52px;
+}
+.cond.sub input{background:var(--surface)}
+input:focus-visible{outline:3px solid var(--focus); outline-offset:1px; border-color:transparent}
+.hint{font-size:.88rem; color:var(--muted); margin:10px 0 0}
+.hint a{color:var(--link); font-weight:600}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus); outline-offset:2px; border-radius:4px}
+.reuse{font-size:1.5rem; font-weight:650; font-variant-numeric:tabular-nums; margin-top:8px}
+
+.actions{margin:20px 0 14px}
+button{
+  font:inherit; font-weight:650; font-size:1rem; padding:12px 18px; border-radius:8px; cursor:pointer;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line); min-height:48px;
+}
+button:hover{border-color:var(--muted)}
+.rules{font-size:.86rem; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; margin:0}
+.status{font-size:.82rem; color:var(--muted); margin-left:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Swing Trade Gate</h1>
+    <div class="date" id="today"></div>
+  </header>
+
+  <section class="verdict" id="verdict" aria-live="polite">
+    <div class="big" id="verdictText">Fill in the numbers</div>
+    <div class="sub" id="verdictSub">Enter the four mandatory checks below.</div>
+  </section>
+
+  <p class="note">At 8 am the Indian market is closed, so use yesterday’s close for index data.</p>
+
+  <div class="cond">
+    <div class="head">
+      <div class="title"><span class="n">1</span>Brent below 100<span class="req">mandatory</span></div>
+      <span class="tag" id="t1">–</span>
+    </div>
+    <div class="fields">
+      <div><label for="brent">Brent crude (USD)</label><input id="brent" type="number" inputmode="decimal" step="any"></div>
+    </div>
+    <p class="hint">Check the latest price on <a href="https://tradingeconomics.com/commodity/brent-crude-oil" target="_blank" rel="noopener noreferrer">Trading Economics</a>.</p>
+  </div>
+
+  <div class="cond">
+    <div class="head">
+      <div class="title"><span class="n">2</span>Price &gt; 10 EMA &gt; 20 EMA<span class="req">mandatory</span></div>
+      <span class="tag" id="t2">–</span>
+    </div>
+    <div class="fields">
+      <div><label for="price">MidSmallcap 400 price</label><input id="price" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="ema10">10 EMA</label><input id="ema10" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="ema20">20 EMA</label><input id="ema20" type="number" inputmode="decimal" step="any"></div>
+    </div>
+    <p class="hint">Nifty MidSmallcap 400, daily chart.</p>
+  </div>
+
+  <div class="cond">
+    <div class="head">
+      <div class="title"><span class="n">3</span>More than 50% above 20 EMA<span class="req">mandatory</span></div>
+      <span class="tag" id="t3">–</span>
+    </div>
+    <div class="fields">
+      <div><label for="breadth">Stocks above 20 EMA (%)</label><input id="breadth" type="number" inputmode="decimal" step="any"></div>
+    </div>
+    <p class="hint">Read the breadth % from your <a href="https://chartink.com/dashboard/291317" target="_blank" rel="noopener noreferrer">Chartink dashboard</a>.</p>
+  </div>
+
+  <div class="cond">
+    <div class="head">
+      <div class="title"><span class="n">4</span>52-week highs &gt; 52-week lows<span class="req">mandatory</span></div>
+      <span class="tag" id="t4">–</span>
+    </div>
+    <div class="fields">
+      <div><label for="highs">52-week highs</label><input id="highs" type="number" inputmode="numeric" step="1" min="0"></div>
+      <div><label for="lows">52-week lows</label><input id="lows" type="number" inputmode="numeric" step="1" min="0"></div>
+    </div>
+    <p class="hint">Read the 52-week high and low counts from your <a href="https://chartink.com/dashboard/291317" target="_blank" rel="noopener noreferrer">Chartink dashboard</a>.</p>
+
+    <div class="cond sub">
+      <div class="head">
+        <div class="title"><span class="n">5</span>52-week lows below 1<span class="req">optional</span></div>
+        <span class="tag" id="t5">–</span>
+      </div>
+      <div class="reuse" id="lowsEcho">–</div>
+      <p class="hint">Uses the 52-week lows count from condition 4. Passing this lifts risk from 0.5% to 0.65%.</p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="clearBtn">Clear for a new day</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <p class="rules">Rules: if any of conditions 1–4 fails, take no fresh trades. If 1–4 all pass, trade at 0.5% risk per trade, or at 0.65% when 52-week lows are also zero.</p>
+</div>
+
+<script>
+(function(){
+  var IDS = ["brent","price","ema10","ema20","breadth","highs","lows"];
+  var KEY = "swingTradeGate";
+  var els = {};
+  IDS.forEach(function(id){ els[id] = document.getElementById(id); });
+
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  var currentDay = todayKey();
+
+  function showDate(){
+    document.getElementById("today").textContent =
+      new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  }
+
+  function num(id){
+    var v = els[id].value.trim();
+    if (v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  function setTag(id, state){
+    var t = document.getElementById(id);
+    t.className = "tag" + (state === true ? " pass" : state === false ? " fail" : "");
+    t.textContent = state === true ? "Pass" : state === false ? "Fail" : "–";
+  }
+
+  function evaluate(){
+    var brent = num("brent"), price = num("price"), e10 = num("ema10"), e20 = num("ema20"),
+        breadth = num("breadth"), highs = num("highs"), lows = num("lows");
+
+    var c1 = brent === null ? null : brent < 100;
+    var c2 = (price === null || e10 === null || e20 === null) ? null : (price > e10 && e10 > e20);
+    var c3 = breadth === null ? null : breadth > 50;
+    var c4 = (highs === null || lows === null) ? null : highs > lows;
+    var c5 = lows === null ? null : lows < 1;
+
+    setTag("t1", c1); setTag("t2", c2); setTag("t3", c3); setTag("t4", c4); setTag("t5", c5);
+    document.getElementById("lowsEcho").textContent = lows === null ? "–" : String(lows);
+
+    var mand = [c1,c2,c3,c4];
+    var v = document.getElementById("verdict"),
+        vt = document.getElementById("verdictText"),
+        vs = document.getElementById("verdictSub");
+
+    if (mand.indexOf(false) !== -1){
+      var failed = [];
+      mand.forEach(function(c,i){ if (c === false) failed.push(i+1); });
+      v.className = "verdict red";
+      vt.textContent = "No trades today";
+      vs.textContent = "Failed: condition " + failed.join(", ") + ".";
+    } else if (mand.indexOf(null) !== -1){
+      var missing = [];
+      mand.forEach(function(c,i){ if (c === null) missing.push(i+1); });
+      v.className = "verdict";
+      vt.textContent = "Fill in the numbers";
+      vs.textContent = "Still needed: condition " + missing.join(", ") + ".";
+    } else if (c5 === false){
+      v.className = "verdict amber";
+      vt.textContent = "Trade at 0.5% risk";
+      vs.textContent = "Conditions 1–4 pass. 52-week lows are not zero.";
+    } else {
+      v.className = "verdict green";
+      vt.textContent = "Trade at 0.65% risk";
+      vs.textContent = "All five conditions pass.";
+    }
+  }
+
+  function save(){
+    try {
+      var values = {};
+      IDS.forEach(function(id){ values[id] = els[id].value; });
+      localStorage.setItem(KEY, JSON.stringify({day: currentDay, values: values}));
+    } catch(e) {}
+  }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || data.day !== currentDay){
+        localStorage.removeItem(KEY);
+        return;
+      }
+      IDS.forEach(function(id){
+        if (data.values && typeof data.values[id] === "string") els[id].value = data.values[id];
+      });
+    } catch(e) {}
+  }
+
+  function clearAll(msg){
+    IDS.forEach(function(id){ els[id].value = ""; });
+    try { localStorage.removeItem(KEY); } catch(e) {}
+    evaluate();
+    var s = document.getElementById("status");
+    s.textContent = msg || "Cleared.";
+    setTimeout(function(){ s.textContent = ""; }, 2500);
+  }
+
+  function checkNewDay(){
+    var k = todayKey();
+    if (k !== currentDay){
+      currentDay = k;
+      showDate();
+      clearAll("New day: inputs cleared.");
+    }
+  }
+
+  IDS.forEach(function(id){
+    els[id].addEventListener("input", function(){ evaluate(); save(); });
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    clearAll("Cleared.");
+    els.brent.focus();
+  });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkNewDay(); });
+  setInterval(checkNewDay, 60000);
+
+  showDate();
+  load();
+  evaluate();
+})();
+</script>
+</body>
+</html>
