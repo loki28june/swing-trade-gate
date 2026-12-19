@@ -136,13 +136,13 @@ button:hover{border-color:var(--muted)}
 
   <div class="cond">
     <div class="head">
-      <div class="title"><span class="n">3</span>More than 50% above 20 EMA<span class="req">mandatory</span></div>
+      <div class="title"><span class="n">3</span>More than 50% stocks above 20 MA<span class="req">mandatory</span></div>
       <span class="tag" id="t3">–</span>
     </div>
     <div class="fields">
-      <div><label for="breadth">Stocks above 20 EMA (%)</label><input id="breadth" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="breadth">Stocks above 20 MA (%)</label><input id="breadth" type="number" inputmode="decimal" step="any"></div>
     </div>
-    <p class="hint">Read the breadth % from your <a href="https://chartink.com/dashboard/291317" target="_blank" rel="noopener noreferrer">Chartink dashboard</a>.</p>
+    <p class="hint">Read the 20+ column value from the <a href="https://chartink.com/dashboard/291317" target="_blank" rel="noopener noreferrer">Chartink dashboard</a>.</p>
   </div>
 
   <div class="cond">
@@ -171,7 +171,7 @@ button:hover{border-color:var(--muted)}
     <span class="status" id="status"></span>
   </div>
 
-  <p class="rules">Rules: if any of conditions 1–4 fails, take no fresh trades. If 1–4 all pass, trade at 0.5% risk per trade, or at 0.65% when 52-week lows are below 1.</p>
+  <p class="rules">Rules: if any of conditions 1–4 fails, take no fresh trades. If 1–4 all pass, trade at 0.5% risk per trade or at 0.6% with MTF when 52-week lows are below 1.</p>
 </div>
 
 <script>
