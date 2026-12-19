@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swing Trade Gate</title>
-<meta name="claude:search" content="A morning checklist for an Indian swing trader that decides whether to take fresh trades today and at what risk per trade. You enter Brent crude, Nifty MidSmallcap 400 price and SMAs, market breadth and 52-week high/low counts, and each condition shows pass or fail live. A large colour-coded verdict banner shows no trades, 0.5% risk or 0.65% risk. Also known as a trading gate, market regime filter or pre-market checklist.">
+<meta name="claude:search" content="A morning checklist for an Indian swing trader that decides whether to take fresh trades today and at what risk per trade. You enter Brent crude, Nifty MidSmallcap 400 price and SMAs, market breadth and 52-week high/low counts, and each condition shows pass or fail live. A large colour-coded verdict banner shows no trades, 0.5% risk or 0.6% risk. Also known as a trading gate, market regime filter or pre-market checklist.">
 <style>
 :root{
   --bg:#EEF1F5; --surface:#FFFFFF; --ink:#18212C; --muted:#5D6877; --line:#D3D9E1; --field:#F6F8FA;
@@ -94,6 +94,15 @@ button{
 button:hover{border-color:var(--muted)}
 .rules{font-size:.86rem; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; margin:0}
 .status{font-size:.82rem; color:var(--muted); margin-left:10px}
+
+[hidden]{display:none !important}
+.limits{display:grid; gap:10px; margin-top:12px; grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.limit{background:var(--field); border-radius:8px; padding:12px}
+.limit .lbl{font-size:.85rem; color:var(--muted)}
+.limit .cap{font-size:1.5rem; font-weight:650; font-variant-numeric:tabular-nums}
+.limit .unit{font-size:.82rem; color:var(--muted)}
+.jlink{display:inline-block; margin-top:12px; font-weight:650; color:var(--link); text-decoration:none; border:1px solid var(--line); border-radius:8px; padding:12px 16px; min-height:48px}
+.jlink:hover{border-color:var(--muted)}
 </style>
 </head>
 <body>
@@ -164,6 +173,20 @@ button:hover{border-color:var(--muted)}
       <div class="reuse" id="lowsEcho">–</div>
       <p class="hint">Uses the 52-week lows count from condition 4. Passing this lifts risk from 0.5% to 0.6%.</p>
     </div>
+  </div>
+
+  <div class="cond" id="limitsCard" hidden>
+    <div class="head">
+      <div class="title">Check entries before trading<span class="req">reminder</span></div>
+    </div>
+    <p class="hint">Count your new entries from your broker or journal. Do not take a new trade if any limit is already reached.</p>
+    <div class="limits">
+      <div class="limit"><div class="lbl">Today</div><div class="cap">Max 2</div><div class="unit">new entries</div></div>
+      <div class="limit"><div class="lbl">This week (Mon to Fri)</div><div class="cap">Max 5</div><div class="unit">new entries</div></div>
+      <div class="limit"><div class="lbl">This month</div><div class="cap">Max 15</div><div class="unit">new entries</div></div>
+    </div>
+    <a class="jlink" href="https://www.protradejournal.in/journal" target="_blank" rel="noopener noreferrer">Open trading journal</a>
+    <p class="hint">Entries only. Exits and stop-outs do not count. After 2 stop-outs in a day, take no new entries for the rest of that day.</p>
   </div>
 
   <div class="actions">
@@ -247,6 +270,8 @@ button:hover{border-color:var(--muted)}
         vt = document.getElementById("verdictText"),
         vs = document.getElementById("verdictSub");
 
+    document.getElementById("limitsCard").hidden = !(mand.indexOf(false) === -1 && mand.indexOf(null) === -1);
+
     if (mand.indexOf(false) !== -1){
       var failed = [];
       mand.forEach(function(c,i){ if (c === false) failed.push(i+1); });
@@ -262,11 +287,11 @@ button:hover{border-color:var(--muted)}
     } else if (c5 === false){
       v.className = "verdict amber";
       vt.textContent = "Trade at 0.5% risk";
-      vs.textContent = "Conditions 1–4 pass. 52-week lows are not zero.";
+      vs.textContent = "Conditions 1–4 pass. 52-week lows are not below 1. Check your entry limits below before trading.";
     } else {
       v.className = "verdict green";
-      vt.textContent = "Trade at 0.65% risk";
-      vs.textContent = "All five conditions pass.";
+      vt.textContent = "Trade at 0.6% risk";
+      vs.textContent = "All five conditions pass. Check your entry limits below before trading.";
     }
   }
 
